@@ -46,7 +46,7 @@ public class CategoryService {
         return categoryRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Product not found"
+                                "Category not found with id:"+id
                         )
                 );
     }

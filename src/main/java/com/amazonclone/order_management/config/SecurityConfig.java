@@ -45,7 +45,9 @@ public class SecurityConfig {
                                 "/api/categories",
                                 "/api/inventory"
                         ).permitAll()
+                        .requestMatchers("/api/cart/**").authenticated()
                         .anyRequest().authenticated()
+
                 )
                 .addFilterBefore(
                         jwtAuthenticationFilter,

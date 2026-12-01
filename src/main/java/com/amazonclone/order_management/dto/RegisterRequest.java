@@ -20,7 +20,7 @@ public class RegisterRequest {
 
     @Getter
     @Setter
-    @NotBlank
+    @NotBlank(message = "password is required")
     @Size(min=8,message="password must contain atleast 8 characters")
     private String password;
 

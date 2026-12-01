@@ -72,7 +72,7 @@ public class ProductService {
                 productRepository.findById(id)
                         .orElseThrow(() ->
                                 new ResourceNotFoundException(
-                                        "Product not found"
+                                        "Product not found with id:"+id
                                 )
                         );
 

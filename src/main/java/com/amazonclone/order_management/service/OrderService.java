@@ -5,17 +5,13 @@ import com.amazonclone.order_management.dto.CheckoutRequest;
 import com.amazonclone.order_management.dto.OrderItemResponse;
 import com.amazonclone.order_management.dto.OrderResponse;
 
-import com.amazonclone.order_management.entity.Cart;
-import com.amazonclone.order_management.entity.CartItem;
-import com.amazonclone.order_management.entity.Order;
-import com.amazonclone.order_management.entity.OrderItem;
-import com.amazonclone.order_management.entity.Product;
-import com.amazonclone.order_management.entity.User;
+import com.amazonclone.order_management.entity.*;
 
 import com.amazonclone.order_management.exception.InvalidOperationException;
 import com.amazonclone.order_management.exception.ResourceNotFoundException;
 
 import com.amazonclone.order_management.repository.CartRepository;
+import com.amazonclone.order_management.repository.InventoryRepository;
 import com.amazonclone.order_management.repository.OrderRepository;
 import com.amazonclone.order_management.repository.UserRepository;
 
@@ -32,17 +28,20 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final InventoryService inventoryService;
+    private final InventoryRepository inventoryRepository;
 
     public OrderService(
             CartRepository cartRepository,
             OrderRepository orderRepository,
             UserRepository userRepository,
-            InventoryService inventoryService) {
+            InventoryService inventoryService,
+            InventoryRepository inventoryRepository) {
 
         this.cartRepository = cartRepository;
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.inventoryService = inventoryService;
+        this.inventoryRepository = inventoryRepository;
     }
 
     // Checkout: convert cart into an order
@@ -168,6 +167,64 @@ public class OrderService {
         return mapToResponse(order);
     }
 
+    @Transactional
+    public void confirmReservation(
+            Long productId,
+            int requestedQuantity) {
+
+        Inventory inventory = inventoryRepository
+                .findByProductIdForUpdate(productId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Inventory not found for product id: " + productId
+                        )
+                );
+
+        if (requestedQuantity < 1 ||
+                inventory.getReservedQuantity() < requestedQuantity) {
+
+            throw new InvalidOperationException(
+                    "Insufficient reserved inventory for product id: "
+                            + productId
+            );
+        }
+
+        inventory.setQuantity(
+                inventory.getQuantity() - requestedQuantity
+        );
+
+        inventory.setReservedQuantity(
+                inventory.getReservedQuantity() - requestedQuantity
+        );
+    }
+
+
+    @Transactional
+    public void releaseReservation(
+            Long productId,
+            int requestedQuantity) {
+
+        Inventory inventory = inventoryRepository
+                .findByProductIdForUpdate(productId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Inventory not found for product id: " + productId
+                        )
+                );
+
+        if (requestedQuantity < 1 ||
+                inventory.getReservedQuantity() < requestedQuantity) {
+
+            throw new InvalidOperationException(
+                    "Invalid inventory release for product id: "
+                            + productId
+            );
+        }
+
+        inventory.setReservedQuantity(
+                inventory.getReservedQuantity() - requestedQuantity
+        );
+    }
     // Convert entity to response DTO
     private OrderResponse mapToResponse(Order order) {
 

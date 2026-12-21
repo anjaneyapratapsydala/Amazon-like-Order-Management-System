@@ -6,6 +6,7 @@ import com.amazonclone.order_management.entity.Inventory;
 import com.amazonclone.order_management.entity.Product;
 import com.amazonclone.order_management.exception.DuplicateResourceException;
 import com.amazonclone.order_management.exception.InsufficientInventoryException;
+import com.amazonclone.order_management.exception.InvalidOperationException;
 import com.amazonclone.order_management.exception.ResourceNotFoundException;
 import com.amazonclone.order_management.repository.InventoryRepository;
 import com.amazonclone.order_management.repository.ProductRepository;
@@ -80,6 +81,12 @@ public class InventoryService {
             Long productId,
             int quantity) {
 
+        if (quantity <= 0) {
+            throw new InvalidOperationException(
+                    "Quantity must be greater than zero"
+            );
+        }
+
         Inventory inventory =
                 inventoryRepository
                         .findByProductIdForUpdate(productId)
@@ -113,5 +120,80 @@ public class InventoryService {
                 inventory.getReservedQuantity(),
                 inventory.getAvailableQuantity()
         );
+    }
+
+    @Transactional
+    public void confirmReservation(Long productId, int quantity) {
+
+        if (quantity <= 0) {
+            throw new InvalidOperationException(
+                    "Quantity must be greater than zero"
+            );
+        }
+
+        Inventory inventory =
+                inventoryRepository
+                        .findByProductIdForUpdate(productId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Inventory not found for product id: "
+                                                + productId
+                                )
+                        );
+
+        // Verify that sufficient stock is reserved
+        if (inventory.getReservedQuantity() < quantity) {
+            throw new InvalidOperationException(
+                    "Insufficient reserved inventory for product id: "
+                            + productId
+            );
+        }
+
+        // Deduct the purchased quantity from physical stock
+        inventory.setQuantity(
+                inventory.getQuantity() - quantity
+        );
+
+        // Remove the corresponding reservation
+        inventory.setReservedQuantity(
+                inventory.getReservedQuantity() - quantity
+        );
+
+        inventoryRepository.save(inventory);
+    }
+
+    @Transactional
+    public void releaseReservation(Long productId, int quantity) {
+
+        if (quantity <= 0) {
+            throw new InvalidOperationException(
+                    "Quantity must be greater than zero"
+            );
+        }
+
+        Inventory inventory =
+                inventoryRepository
+                        .findByProductIdForUpdate(productId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Inventory not found for product id: "
+                                                + productId
+                                )
+                        );
+
+        // Verify that sufficient stock is reserved
+        if (inventory.getReservedQuantity() < quantity) {
+            throw new InvalidOperationException(
+                    "Cannot release more inventory than reserved "
+                            + "for product id: " + productId
+            );
+        }
+
+        // Release the reserved quantity
+        inventory.setReservedQuantity(
+                inventory.getReservedQuantity() - quantity
+        );
+
+        inventoryRepository.save(inventory);
     }
 }

@@ -105,4 +105,26 @@ public class Order {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+
+    public void confirmOrder() {
+
+        if (this.status != OrderStatus.PENDING_PAYMENT) {
+            throw new IllegalStateException(
+                    "Only pending payment orders can be confirmed"
+            );
+        }
+
+        this.status = OrderStatus.CONFIRMED;
+    }
+
+    public void cancelOrder() {
+
+        if (this.status != OrderStatus.PENDING_PAYMENT) {
+            throw new IllegalStateException(
+                    "Only pending payment orders can be cancelled"
+            );
+        }
+
+        this.status = OrderStatus.CANCELLED;
+    }
 }

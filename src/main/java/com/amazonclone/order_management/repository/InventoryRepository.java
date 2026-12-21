@@ -20,6 +20,6 @@ public interface InventoryRepository
         FROM Inventory i
         WHERE i.product.id = :productId
     """)
-    Optional<Inventory> findByProductIdForUpdate(
+   Optional<Inventory> findByProductIdForUpdate(
             @Param("productId") Long productId);
 }

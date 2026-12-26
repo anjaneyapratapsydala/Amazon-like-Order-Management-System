@@ -2,6 +2,8 @@
 package com.amazonclone.order_management.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
@@ -11,26 +13,34 @@ public class OrderItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Getter
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false)
+    @Getter
+    @Setter
     private Order order;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
+    @Getter
     private Product product;
 
     @Column(nullable = false)
+    @Getter
     private String productName;
 
     @Column(nullable = false, precision = 12, scale = 2)
+    @Getter
     private BigDecimal unitPrice;
 
     @Column(nullable = false)
+    @Getter
     private int quantity;
 
     @Column(nullable = false, precision = 12, scale = 2)
+    @Getter
     private BigDecimal lineTotal;
 
     protected OrderItem() {
@@ -48,37 +58,5 @@ public class OrderItem {
         this.unitPrice = unitPrice;
         this.quantity = quantity;
         this.lineTotal = lineTotal;
-    }
-
-    public void setOrder(Order order) {
-        this.order = order;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Order getOrder() {
-        return order;
-    }
-
-    public Product getProduct() {
-        return product;
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public BigDecimal getLineTotal() {
-        return lineTotal;
     }
 }

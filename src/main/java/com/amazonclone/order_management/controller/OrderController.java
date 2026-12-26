@@ -84,5 +84,55 @@ public class OrderController {
                 paymentService.getPaymentByOrder(orderId, email)
         );
     }
+
+    //cancel order
+    @PutMapping("/{orderId}/cancel")
+    public ResponseEntity<String> cancelOrder(
+            @PathVariable Long orderId,
+            Authentication authentication
+    ) {
+        orderService.cancelOrder(
+                orderId,
+                authentication.getName()
+        );
+
+        return ResponseEntity.ok(
+                "Order cancelled successfully"
+        );
+    }
+
+
+    @PutMapping("/{orderId}/startProcessing")
+    public ResponseEntity<String> startProcessing(
+            @PathVariable Long orderId
+    ){
+        orderService.startProcessing(orderId);
+
+        return ResponseEntity.ok(
+                "order processing created Successfully"
+        );
+    }
+
+    @PutMapping("/{orderId}/ship")
+    public ResponseEntity<String> shipOrder(
+            @PathVariable Long orderId
+    ){
+        orderService.shipOrder(orderId);
+
+        return ResponseEntity.ok(
+                "Order Shipped Successfully"
+        );
+    }
+
+    @PutMapping("/{orderId}/deliver")
+    public ResponseEntity<String> deliverOrder(
+            @PathVariable Long orderId) {
+
+        orderService.deliverOrder(orderId);
+
+        return ResponseEntity.ok(
+                "Order delivered successfully"
+        );
+    }
 }
 

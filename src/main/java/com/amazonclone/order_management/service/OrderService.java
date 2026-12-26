@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class OrderService {
@@ -168,6 +169,35 @@ public class OrderService {
     }
 
     @Transactional
+    public void cancelOrder(Long orderId, String userEmail){
+
+        Order order = getOrderForUpdate(orderId,userEmail);
+
+        OrderStatus currentStatus = order.getStatus();
+
+        if(currentStatus !=OrderStatus.PENDING_PAYMENT && currentStatus!=OrderStatus.CONFIRMED){
+            throw new InvalidOperationException(
+                    "This order cannot be Cancelled"
+            );
+        }
+
+        for(OrderItem item: order.getItems()){
+            Long productId = item.getProduct().getId();
+
+            int quantity = item.getQuantity();
+
+            inventoryService.releaseReservation(
+                    productId,
+                    quantity
+            );
+        }
+
+        order.cancelOrder();
+        orderRepository.save(order);
+
+    }
+
+    @Transactional
     public void confirmReservation(
             Long productId,
             int requestedQuantity) {
@@ -248,4 +278,60 @@ public class OrderService {
                 order.getCreatedAt()
         );
     }
+
+    private Order getOrderForUpdate(Long orderId, String userEmail){
+        return orderRepository
+                .findByIdAndUserEmailForUpdate(
+                        orderId,userEmail
+                )
+                .orElseThrow(()->
+            new ResourceNotFoundException(
+                    "order not found"
+            )
+        );
+    }
+
+    @Transactional
+    public void startProcessing(Long orderId){
+        Order order = orderRepository
+                .findByIdForUpdate(
+                        orderId
+                )
+                .orElseThrow(()->
+                    new ResourceNotFoundException(
+                            "Order not found"
+                    )
+                );
+
+        order.startProcessing();
+        orderRepository.save(order);
+    }
+
+    @Transactional
+    public void shipOrder(Long orderId){
+        Order order = orderRepository
+                                .findByIdForUpdate(orderId)
+                                    .orElseThrow(()->
+                                            new ResourceNotFoundException(
+                                                    "Order not found"
+                                            ));
+
+        order.shipOrder();
+        orderRepository.save(order);
+    }
+
+    @Transactional
+    public void deliverOrder(Long orderId){
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(()->
+                    new ResourceNotFoundException(
+                            "Order not found"
+                    )
+                );
+
+        order.deliverOrder();
+        orderRepository.save(order);
+    }
+
+
 }

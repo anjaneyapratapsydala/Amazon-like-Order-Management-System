@@ -26,13 +26,26 @@ public interface OrderRepository extends JpaRepository<Order,Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-    SELECT o FROM Order o
-    WHERE o.id = :orderId
-    AND o.user.email = :email
-    """)
+        SELECT o
+        FROM Order o
+        LEFT JOIN FETCH o.items items
+        LEFT JOIN FETCH items.product
+        WHERE o.id = :orderId
+        AND o.user.email = :email
+        """)
     Optional<Order> findByIdAndUserEmailForUpdate(
             @Param("orderId") Long orderId,
             @Param("email") String email
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT o
+        FROM Order o
+        WHERE o.id = :orderId
+        """)
+    Optional<Order> findByIdForUpdate(
+            @Param("orderId") Long orderId
     );
 
 }

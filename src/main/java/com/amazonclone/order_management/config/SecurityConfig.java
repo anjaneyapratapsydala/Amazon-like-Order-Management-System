@@ -3,6 +3,7 @@ package com.amazonclone.order_management.config;
 import com.amazonclone.order_management.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -45,6 +46,16 @@ public class SecurityConfig {
                                 "/api/categories",
                                 "/api/inventory"
                         ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/orders/*/cancel"
+                        ).hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/orders/*/process",
+                                "/api/orders/*/ship",
+                                "/api/orders/*/deliver"
+                        ).hasRole("ADMIN")
                         .requestMatchers("/api/cart/**").authenticated()
                         .requestMatchers("/api/orders/**").authenticated()
                         .requestMatchers("/api/payments/**").authenticated()

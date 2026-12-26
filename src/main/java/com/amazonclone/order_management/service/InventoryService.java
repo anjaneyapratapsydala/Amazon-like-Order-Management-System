@@ -196,4 +196,26 @@ public class InventoryService {
 
         inventoryRepository.save(inventory);
     }
+
+    @Transactional
+    public void restockInventory(Long productId,int quantity){
+        if(quantity<=0){
+            throw new InvalidOperationException(
+                    "Quantity must be greater than zero"
+            );
+        }
+
+        Inventory inventory = inventoryRepository
+                                      .findByProductIdForUpdate(productId)
+                                        .orElseThrow(()->
+                                                new ResourceNotFoundException(
+                                                        "Inventory not found for product id "
+                                                ));
+
+        inventory.setQuantity(
+                inventory.getQuantity()+quantity
+        );
+
+        inventoryRepository.save(inventory);
+    }
 }

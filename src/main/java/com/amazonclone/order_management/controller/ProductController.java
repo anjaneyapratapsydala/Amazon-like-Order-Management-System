@@ -4,6 +4,7 @@ import com.amazonclone.order_management.dto.CreateProductRequest;
 import com.amazonclone.order_management.dto.ProductResponse;
 import com.amazonclone.order_management.service.ProductService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -45,5 +46,19 @@ public class ProductController {
         return ResponseEntity.ok(
                 productService.getProduct(id)
         );
+    }
+
+    @PostMapping("/bulk")
+    public ResponseEntity<List<ProductResponse>> createProducts(
+            @RequestBody @NotEmpty(message = "product list cannot be empty") List<@Valid CreateProductRequest> requests){
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(productService.createProducts(requests));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> deleteAllProducts(){
+        productService.deleteAllProducts();
+        return ResponseEntity.noContent().build();
     }
 }

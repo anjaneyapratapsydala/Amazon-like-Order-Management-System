@@ -59,14 +59,6 @@ Create a PostgreSQL database:
 CREATE DATABASE amazon_order_db;
 ```
 
-The application currently uses the following defaults from `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/amazon_order_db
-spring.datasource.username=postgres
-spring.datasource.password=tony
-```
-
 Update these values for your local PostgreSQL installation. Hibernate is configured with `ddl-auto=update`, so entities are created or updated automatically.
 
 For a safer local setup, externalize secrets and database credentials by supplying environment variables or overriding properties at startup:
